@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}VORTEX{% endblock %}
+{% block content %}
+<div class="vortex-zone">
+    <div class="download-core">
+        <h2><i class="fas fa-download"></i> MEDIA_VORTEX_ENGINE</h2>
+        <div class="input-vortex"><label>🔗 TARGET_URL</label><input type="text" id="videoUrl" placeholder="https://youtu.be/... | ..."></div>
+        <div class="quality-selector"><label>⚡ QUALITY_MATRIX</label><select id="qualitySelect"><option value="low">LOW (360p)</option><option value="medium" selected>MEDIUM (720p)</option><option value="high">HIGH (1080p)</option><option value="ultra">ULTRA (4K)</option></select></div>
+        <button id="downloadBtn"><i class="fas fa-skull"></i> EXECUTE_DOWNLOAD</button>
+        <div class="progress-cryo" id="progressArea" style="display:none;"><div class="cryo-bar"><div id="progressFill"></div></div><div class="cryo-stats"><span id="progressPercent">0%</span> <span id="progressSpeed"></span></div></div>
+        <div id="statusMsg" class="status-terminal"></div>
+        <div class="engine-hints"><span>Dev by Saif</span></div>
+    </div>
+</div>
+<script>
+    const btn=document.getElementById('downloadBtn'), urlInput=document.getElementById('videoUrl'), qualitySelect=document.getElementById('qualitySelect');
+    const progressArea=document.getElementById('progressArea'), progressFill=document.getElementById('progressFill'), progressPercent=document.getElementById('progressPercent'), progressSpeed=document.getElementById('progressSpeed'), statusMsg=document.getElementById('statusMsg');
+    btn.addEventListener('click',async()=>{
+        const url=urlInput.value.trim();
+        if(!url){ statusMsg.innerHTML='❌ VOID_URL'; return; }
+        statusMsg.innerHTML='🌀 INITIALIZING_VORTEX...'; progressArea.style.display='block'; progressFill.style.width='0%';
+        const res=await fetch('/api/download',{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url,quality:qualitySelect.value}) });
+        const {task_id}=await res.json();
+        const interval=setInterval(async()=>{
+            const progRes=await fetch(`/api/progress/${task_id}`);
+            const data=await progRes.json();
+            if(data.status==='complete'){
+                clearInterval(interval); progressFill.style.width='100%'; progressPercent.innerText='100%'; statusMsg.innerHTML='✅ DOWNLOAD_COMPLETE. FETCHING_FILE...';
+                window.location.href=`/api/download/file/${task_id}`;
+                setTimeout(()=>{ progressArea.style.display='none'; },4000);
+            }else if(data.status==='error'){ clearInterval(interval); statusMsg.innerHTML=`❌ ERROR: ${data.error}`; progressArea.style.display='none';
+            }else if(data.percent){ progressFill.style.width=`${data.percent}%`; progressPercent.innerText=`${Math.round(data.percent)}%`; if(data.speed) progressSpeed.innerText=`${(data.speed/1024/1024).toFixed(2)} MB/s`; }
+        },800);
+    });
+</script>
+{% endblock %}

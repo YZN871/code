@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title id="dynamicTitle">Safi | DREAM MACHINE</title>
+    <link rel="icon" id="dynamicFavicon" href="{{ url_for('static', filename='assets/avatar.png') }}" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body>
+    <div class="nebula-bg"></div>
+    <div class="glass-nav">
+        <div class="nav-container">
+            <div class="logo">Safi<span class="cursor-glow">_</span></div>
+            <ul class="nav-links">
+                <li><a href="/" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"><i class="fas fa-terminal"></i> core</a></li>
+                <li><a href="/social" class="nav-link {% if request.endpoint == 'social' %}active{% endif %}"><i class="fas fa-users"></i> nexus</a></li>
+                <li><a href="/download-page" class="nav-link {% if request.endpoint == 'download_page' %}active{% endif %}"><i class="fas fa-download"></i> vortex</a></li>
+            </ul>
+            <div class="nav-status">online</div>
+        </div>
+    </div>
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+    <div class="scan-line"></div>
+    <script>
+        const titles = ["Safi | DREAM MACHINE", "Yzn | DREAM MACHINE"];
+        let idx = 0;
+        setInterval(() => {
+            idx = (idx + 1) % titles.length;
+            document.title = titles[idx];
+        }, 2000);
+    </script>
+</body>
+</html>

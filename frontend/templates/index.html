@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}CORE{% endblock %}
+{% block content %}
+<div class="hero-section">
+    <div class="banner-wrapper">
+        <img src="{{ url_for('static', filename='assets/banner.png') }}" alt="banner" class="profile-banner">
+        <div class="avatar-circle">
+            <img src="{{ url_for('static', filename='assets/avatar.png') }}" alt="avatar" class="profile-avatar">
+        </div>
+    </div>
+    <div class="cyber-panel">
+        <div class="terminal-window">
+            <div class="terminal-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="terminal-path">Safi@dream:~$</span></div>
+            <div class="terminal-body">
+                <div class="cmd-line"><span class="prompt">$</span> whoami</div>
+                <div class="output">Safi (Yazan) - full-stack developer</div>
+                <div class="cmd-line"><span class="prompt">$</span> cat bio</div>
+                <div class="output">I build websites, Discord bots, and apps. Always striving for the best.</div>
+                <div class="cmd-line"><span class="prompt">$</span> echo $MOTTO</div>
+                <div class="output neon-text">"Never give up on your dream"</div>
+                <div class="cmd-line typing-cmd"><span class="prompt">$</span> <span id="dynamicText"></span><span class="cursor"></span></div>
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card"><i class="fas fa-code"></i><span>6</span><small>languages</small></div>
+            <div class="stat-card"><i class="fas fa-project-diagram"></i><span>178</span><small>projects</small></div>
+            <div class="stat-card"><i class="fas fa-robot"></i><span>24/7</span><small>bots online</small></div>
+        </div>
+        <div class="language-showcase">
+            <span class="lang-badge">JS</span><span class="lang-badge">Py</span><span class="lang-badge">Rust</span><span class="lang-badge">C++</span><span class="lang-badge">C#</span><span class="lang-badge">Html</span>
+        </div>
+        <div class="send-btn-container">
+            <button id="sendToSaifBtn" class="send-btn"><i class="fas fa-paper-plane"></i> Send to Safi</button>
+        </div>
+    </div>
+</div>
+<div id="messageModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header"><span class="close-modal">&times;</span><h2>Contact Safi</h2></div>
+        <div class="modal-body">
+            <div class="input-field"><label>Your Name</label><input type="text" id="senderName" placeholder="e.g., Ahmed"></div>
+            <div class="input-field"><label>اكتب رسالتك لي بس لا تسبني لو سمحت عيب السب حرام والله</label><textarea id="senderMessage" rows="4" placeholder="Type your message..."></textarea></div>
+            <div class="warning-message" id="warningMsg" style="display: none;">⚠️ لو تسبني ما بسامحك صدقني انا حقودي مرههههه</div>
+            <button id="submitMessageBtn" class="send-msg-btn">Sind</button>
+        </div>
+    </div>
+</div>
+<script>
+    const textArray = ["./configure --enable-dream", "make -j$(nproc)", "sudo make install", "dream_machine --launch"];
+    let idx=0,char=0;
+    function typeEffect(){
+        if(idx<textArray.length){
+            if(char<textArray[idx].length){
+                document.getElementById("dynamicText").innerHTML+=textArray[idx].charAt(char);
+                char++; setTimeout(typeEffect,80);
+            }else{ idx++; char=0; document.getElementById("dynamicText").innerHTML=""; setTimeout(typeEffect,600); }
+        }else document.getElementById("dynamicText").innerHTML="dream_machine --online";
+    }
+    typeEffect();
+    const modal=document.getElementById('messageModal'), btn=document.getElementById('sendToSaifBtn'), closeSpan=document.querySelector('.close-modal');
+    const submitBtn=document.getElementById('submitMessageBtn'), nameInput=document.getElementById('senderName'), msgInput=document.getElementById('senderMessage'), warningDiv=document.getElementById('warningMsg');
+    btn.onclick=()=>{ modal.style.display='block'; nameInput.value=''; msgInput.value=''; warningDiv.style.display='none'; }
+    closeSpan.onclick=()=>{ modal.style.display='none'; }
+    window.onclick=(e)=>{ if(e.target==modal) modal.style.display='none'; }
+    const WEBHOOK_URL='https://discord.com/api/webhooks/1504835376420884594/vmd1kBrc5gFM8LedRVrJ9LDHS1PiwiTMU0Fo1WoobKlmrXP_BrdzH4FpSWQkB7OjFBJD';
+    const baseUrl=window.location.origin;
+    const avatarUrl=baseUrl+"{{ url_for('static', filename='assets/avatar.png') }}";
+    const bannerUrl=baseUrl+"{{ url_for('static', filename='assets/banner.png') }}";
+    submitBtn.onclick=async()=>{
+        const name=nameInput.value.trim(), message=msgInput.value.trim();
+        if(!name||!message){ alert('Please fill both name and message.'); return; }
+        const badWords=['سب','شتم','حقار','كلب','حمار','يا ابن','قحبة','زنا','عاهر'];
+        let offensive=false;
+        for(let w of badWords) if(message.toLowerCase().includes(w)||name.toLowerCase().includes(w)){ offensive=true; break; }
+        if(offensive){ warningDiv.style.display='block'; return; }
+        warningDiv.style.display='none';
+        const embed={ title:"✨ New Message from "+name, description:message, color:0x2ecc71, timestamp:new Date().toISOString(), footer:{ text:"Sent via Safi Dream Machine", icon_url:avatarUrl }, author:{ name:name, icon_url:avatarUrl }, thumbnail:{ url:avatarUrl }, image:{ url:bannerUrl }, fields:[{ name:"📨 Sender", value:name, inline:true },{ name:"🤖 Platform", value:"Safi Site", inline:true }] };
+        try{
+            const res=await fetch(WEBHOOK_URL,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ embeds:[embed], username:"Safi Messenger", avatar_url:avatarUrl }) });
+            if(res.ok){ alert('تم الإرسال بنجاح ✅'); modal.style.display='none'; } else alert('Failed to send.');
+        }catch(err){ alert('Network error'); }
+    };
+</script>
+{% endblock %}
